@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChileX | Serverside Exclusivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #050507;
+      --bg-card: #0c0c10;
+      --bg-elevated: #13131a;
+      --border: #1e1e28;
+      --border-hover: #2f2f3f;
+      --accent: #ef233c;
+      --accent-glow: rgba(239, 35, 60, 0.35);
+      --text-main: #f4f4f6;
+      --text-muted: #8a8a9e;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(239, 35, 60, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(239, 35, 60, 0.05) 0%, transparent 42%);
+    }
+
+    /* NAVBAR */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 5%;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #991122);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-hover);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .attach-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .attach-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--error);
+      box-shadow: 0 0 8px var(--error);
+    }
+
+    .attach-pill.attached {
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--success);
+    }
+
+    .attach-pill.attached .dot {
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BLOQUE DE MONETIZACIÓN */
+    .ad-box {
+      max-width: 728px;
+      min-height: 88px;
+      margin: 0 auto 36px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.4px;
+    }
+
+    /* INICIO */
+    .hero {
+      text-align: center;
+      padding: 36px 10px 44px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(239, 35, 60, 0.12);
+      border: 1px solid rgba(239, 35, 60, 0.3);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -1.4px;
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: 0 auto 30px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-red {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: all 0.2s ease;
+    }
+
+    .btn-red:hover {
+      transform: translateY(-2px);
+      background: #ff2b46;
+    }
+
+    .btn-dark {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-hover);
+      padding: 13px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-dark:hover {
+      border-color: var(--text-muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 44px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    /* ¿QUIÉNES SOMOS? */
+    .about-card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+    }
+
+    .about-card h2 {
+      font-size: 1.9rem;
+      margin-bottom: 14px;
+    }
+
+    .about-card p {
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* EXECUTOR */
+    .executor {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .executor-top {
+      background: var(--bg-elevated);
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .script-tab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 6px;
+    }
+
+    .session-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .editor-wrap {
+      display: flex;
+      height: 360px;
+      background: #07070a;
+    }
+
+    .lines {
+      width: 48px;
+      padding: 16px 8px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #46465a;
+      background: #060608;
+      border-right: 1px solid var(--border);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    textarea#luaCode {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 16px;
+      color: #f1f1f6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      tab-size: 4;
+    }
+
+    .executor-actions {
+      background: var(--bg-elevated);
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-execute {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .btn-execute:hover {
+      background: #ff2943;
+    }
+
+    .btn-clear {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-hover);
+    }
+
+    .btn-clear:hover {
+      border-color: var(--text-muted);
+    }
+
+    .btn-attach {
+      background: #161b26;
+      color: #e2e8f0;
+      border: 1px solid #2b3548;
+    }
+
+    .btn-attach:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .console-bar {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* MODAL DE ATTACH */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hover);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.15rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      color: var(--text-main);
+    }
+
+    .modal p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-hover);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal input:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-feedback {
+      min-height: 20px;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+    }
+
+    .modal-feedback.ok { color: var(--success); }
+    .modal-feedback.err { color: var(--error); }
+
+    .modal .btn-red {
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="switchSection('inicio')">
+      <div class="brand-badge">CX</div>
+      <div>Chile<span>X</span></div>
+    </div>
+
+    <nav>
+      <button class="nav-btn active" data-target="inicio" onclick="switchSection('inicio')">Inicio</button>
+      <button class="nav-btn" data-target="quienes" onclick="switchSection('quienes')">¿Quienes somos?</button>
+      <button class="nav-btn" data-target="executor" onclick="switchSection('executor')">Executor</button>
+    </nav>
+
+    <div class="attach-pill" id="headerStatus">
+      <span class="dot"></span>
+      <span id="headerStatusText">No Attached</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Espacio listo para AdSense / Adsterra / Monetag -->
+    <div class="ad-box" id="topAdSlot">
+      ESPACIO PUBLICITARIO (728x90) — PEGA AQUÍ TU CÓDIGO DE ADSENSE / ADSTERRA
+    </div>
+
+    <!-- SECCIÓN: INICIO -->
+    <section id="inicio" class="section active">
+      <div class="hero">
+        <div class="hero-tag">CHILEX SERVERSIDE • JUEGOS OFICIALES</div>
+        <h1>Ejecuta Luau en los juegos de <span>ChileX</span></h1>
+        <p>
+          Plataforma serverside diseñada para probar, experimentar y divertirte con scripts Luau
+          exclusivamente dentro de nuestros juegos compatibles de Roblox.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-red" onclick="switchSection('executor')">Ir al Executor</button>
+          <button class="btn-dark" onclick="switchSection('quienes')">¿Quienes somos?</button>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Multi-Juego Automático</h3>
+          <p>Al ingresar tu Username, el proxy detecta en cuál de nuestros juegos estás conectado y vincula tu sesión.</p>
+        </div>
+        <div class="card">
+          <h3>Enrutamiento por Cloudflare</h3>
+          <p>Conexión rápida mediante <strong>chilex-api</strong> y KV para enviar scripts directamente al servidor activo.</p>
+        </div>
+        <div class="card">
+          <h3>Entorno Exclusivo</h3>
+          <p>Creado para nuestras experiencias de Roblox, con indicador visual en pantalla cuando tu sesión está Attached.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: ¿QUIÉNES SOMOS? -->
+    <section id="quienes" class="section">
+      <div class="about-card">
+        <h2>¿Quienes somos?</h2>
+        <p>
+          <strong>ChileX</strong> es un proyecto enfocado en crear experiencias interactivas en Roblox y brindar un
+          entorno serverside donde los jugadores puedan probar ideas y scripts Luau dentro de nuestros propios juegos.
+        </p>
+        <p>
+          A diferencia de un panel genérico abierto a cualquier lugar, ChileX opera con juegos preparados oficialmente
+          para comunicarse con nuestra API en Cloudflare.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: EXECUTOR -->
+    <section id="executor" class="section">
+      <div class="executor">
+        <div class="executor-top">
+          <div class="script-tab">script.luau</div>
+          <div class="session-meta" id="sessionInfo">Objetivo: Sin conexión</div>
+        </div>
+
+        <div class="editor-wrap">
+          <div class="lines" id="lineNumbers">1</div>
+          <textarea id="luaCode" spellcheck="false">-- Escribe aquí tu código Luau para ChileX
+print("Hola desde ChileX Serverside!")</textarea>
+        </div>
+
+        <div class="executor-actions">
+          <div class="btn-group">
+            <button class="act-btn btn-attach" onclick="openAttachModal()">Attach</button>
+            <button class="act-btn btn-clear" onclick="clearEditor()">Clear</button>
+            <button class="act-btn btn-execute" onclick="executeScript()">Execute</button>
+          </div>
+          <div class="console-bar" id="consoleStatus">Listo. Haz Attach con tu Username de Roblox.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL OBLIGATORIO DE ATTACH -->
+  <div class="modal-backdrop" id="attachModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Attach a ChileX</h3>
+        <button class="close-btn" onclick="closeAttachModal()">&times;</button>
+      </div>
+      <p>Ingresa tu <strong>Username</strong> exacto de Roblox y presiona <strong>Comprobar</strong> para verificar en qué juego de ChileX estás.</p>
+      <input type="text" id="robloxUsernameInput" placeholder="Ej: maxiiiitopro1" autocomplete="off">
+      <div class="modal-feedback" id="attachFeedback"></div>
+      <button class="btn-red" id="checkBtn" onclick="checkAttach()">Comprobar</button>
+    </div>
+  </div>
+
+  <script>
+    // Reemplaza <tu-subdominio> por tu subdominio real de Workers.dev
+    const API_URL = "https://chilex-api.maxiblox-oficial.workers.dev/";
+
+    let session = {
+      attached: false,
+      token: null,
+      username: null,
+      gameName: null
+    };
+
+    function switchSection(id) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+      document.getElementById(id).classList.add("active");
+      document.querySelector(`.nav-btn[data-target="${id}"]`).classList.add("active");
+    }
+
+    const editor = document.getElementById("luaCode");
+    const linesEl = document.getElementById("lineNumbers");
+
+    function updateLines() {
+      const count = editor.value.split("\n").length;
+      let html = "";
+      for (let i = 1; i <= count; i++) {
+        html += i + "<br>";
+      }
+      linesEl.innerHTML = html;
+      linesEl.scrollTop = editor.scrollTop;
+    }
+
+    editor.addEventListener("input", updateLines);
+    editor.addEventListener("scroll", () => {
+      linesEl.scrollTop = editor.scrollTop;
+    });
+    editor.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 4;
+        updateLines();
+      }
+    });
+    updateLines();
+
+    function clearEditor() {
+      editor.value = "";
+      updateLines();
+      setConsole("Editor limpiado.");
+    }
+
+    function openAttachModal() {
+      const input = document.getElementById("robloxUsernameInput");
+      const feedback = document.getElementById("attachFeedback");
+      feedback.textContent = "";
+      feedback.className = "modal-feedback";
+      document.getElementById("attachModal").classList.add("open");
+      input.focus();
+    }
+
+    function closeAttachModal() {
+      document.getElementById("attachModal").classList.remove("open");
+    }
+
+    function setConsole(msg) {
+      document.getElementById("consoleStatus").textContent = msg;
+    }
+
+    async function checkAttach() {
+      const input = document.getElementById("robloxUsernameInput");
+      const btn = document.getElementById("checkBtn");
+      const feedback = document.getElementById("attachFeedback");
+      const username = input.value.trim();
+
+      if (!username) {
+        feedback.textContent = "Debes ingresar un Username obligatoriamente.";
+        feedback.className = "modal-feedback err";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Comprobando...";
+      feedback.textContent = "Consultando en los juegos de ChileX...";
+      feedback.className = "modal-feedback";
+
+      try {
+        const res = await fetch(`${API_URL}/api/web/attach`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.attached) {
+          feedback.textContent = data.message || "No se encontró el jugador en ningún juego activo.";
+          feedback.className = "modal-feedback err";
+          return;
+        }
+
+        session = {
+          attached: true,
+          token: data.token,
+          username: data.username,
+          gameName: data.gameName
+        };
+
+        const pill = document.getElementById("headerStatus");
+        pill.classList.add("attached");
+        document.getElementById("headerStatusText").textContent = `Attached: ${data.username}`;
+        document.getElementById("sessionInfo").textContent = `Jugador: ${data.username} | Juego: ${data.gameName}`;
+        setConsole(`Conectado a "${data.gameName}" como ${data.username}.`);
+
+        feedback.textContent = `¡Conectado! Jugador detectado en: ${data.gameName}`;
+        feedback.className = "modal-feedback ok";
+
+        setTimeout(() => closeAttachModal(), 650);
+      } catch (err) {
+        feedback.textContent = "Error al conectar con chilex-api.";
+        feedback.className = "modal-feedback err";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Comprobar";
+      }
+    }
+
+    async function executeScript() {
+      if (!session.attached || !session.token) {
+        setConsole("Primero haz Attach con tu Username.");
+        openAttachModal();
+        return;
+      }
+
+      const script = editor.value;
+      if (!script.trim()) {
+        setConsole("El editor está vacío.");
+        return;
+      }
+
+      setConsole("Enviando código Luau al servidor de Roblox...");
+
+      try {
+        const res = await fetch(`${API_URL}/api/web/execute`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: session.token,
+            script
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          setConsole(`Error: ${data.message || "No se pudo ejecutar."}`);
+          return;
+        }
+
+        setConsole(`Script enviado a ${session.gameName} (${session.username}).`);
+      } catch (err) {
+        setConsole("Error de red al enviar el script.");
+      }
+    }
+  </script>
+</body>
+</html>
